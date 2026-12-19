@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.practice.mapper.TodoMapper">
+
+    <!-- 在这里编写你的 <select> 标签 -->
+    <select id="findByCondition" resultType="com.example.practice.entity.Todo">
+        SELECT * FROM todo
+        <include refid="todoCondition"/>
+        ORDER BY id DESC LIMIT #{offset},#{pageSize}
+    </select>
+    <update id="deleteByIds">
+        UPDATE todo SET deleted = 1 WHERE deleted = 0 AND user_id = #{userId} AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*) FROM todo
+        <include refid="todoCondition"/>
+    </select>
+
+    <sql id="todoCondition">
+        <where>
+            deleted = 0
+            AND user_id = #{userId}
+            <if test="keyword != null and keyword.trim() != ''">
+                AND content LIKE CONCAT('%',#{keyword},'%')
+            </if>
+            <if test="completed != null">
+                AND completed = #{completed}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 1. 单条逻辑删除 -->
+    <update id="deleteById">
+        UPDATE todo
+        SET deleted = 1
+        WHERE id = #{id} AND user_id = #{userId} AND deleted = 0
+    </update>
+
+
+</mapper>
